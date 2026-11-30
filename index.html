@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경주 트립메이트</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">慶</span><div><h1>경주 트립메이트</h1><p id="count"></p></div></div>
+  <input id="q" type="search" placeholder="장소, 주소, 키워드 검색">
+</header>
+<nav id="chips" class="chips"></nav>
+<div class="bar">
+  <label><input type="checkbox" id="favOnly"> ♥ 찜한 곳만</label>
+  <label><input type="checkbox" id="imgOnly"> 사진 있는 곳만</label>
+  <div class="tabs"><button data-v="list" class="on">목록</button><button data-v="map">지도</button></div>
+</div>
+<main class="split" data-view="list">
+  <section id="list" class="grid"></section>
+  <section id="mapwrap"><div id="map"></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
