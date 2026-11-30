@@ -4,7 +4,7 @@ from database import SessionLocal
 from models import Place
 
 
-def test_시드한_장소는_638곳이다():
+def test_seeded_places_count_is_638():
     with SessionLocal() as db:
         count = db.scalar(select(func.count()).select_from(Place))
     assert count == 638

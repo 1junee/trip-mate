@@ -13,7 +13,7 @@ FRONT = 'http://localhost:5173'
 
 
 # 1. 서버 주소는 모두 /api/로 시작한다
-def test_서버_주소는_모두_api로_시작():
+def test_all_paths_start_with_api():
     res = client.get('/openapi.json')
     assert res.status_code == 200
     paths = list(res.json()['paths'])
@@ -22,7 +22,7 @@ def test_서버_주소는_모두_api로_시작():
 
 
 # 2. CORS — 프론트 주소를 허용한다
-def test_CORS는_프론트_주소를_허용():
+def test_cors_allows_frontend_origin():
     res = client.options(
         '/openapi.json',
         headers={'Origin': FRONT, 'Access-Control-Request-Method': 'GET'},
@@ -31,7 +31,7 @@ def test_CORS는_프론트_주소를_허용():
 
 
 # 3. 시드 뒤 places 표에 638행
-def test_시드_뒤_places는_638행():
+def test_places_table_has_638_rows_after_seed():
     engine = create_engine(settings.DB_URL)
     try:
         with engine.connect() as conn:

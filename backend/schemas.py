@@ -14,3 +14,18 @@ class PlaceOut(BaseModel):
     mapy: str
     modifiedtime: str
     overview: str
+
+
+class PlaceListOut(BaseModel):
+    """목록 · 지도용. overview는 무거워서 뺀다(상세에서 쓴다)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    contentid: str
+    contenttypeid: str
+    title: str
+    addr1: str
+    mapx: str
+    mapy: str
+    firstimage: str
+    cpyrhtDivCd: str
