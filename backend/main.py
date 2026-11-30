@@ -2,8 +2,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
+from routers import about
 
 app = FastAPI(title="trip-mate")
+app.include_router(about.router)
 
 app.add_middleware(
     CORSMiddleware,
