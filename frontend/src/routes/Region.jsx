@@ -69,7 +69,12 @@ export default function Region() {
       {!loading && !error && (
         <div className="row g-3">
           <div className="col-lg-8 order-2 order-lg-1">
-            <PlaceMap region={region} places={filtered} onSelect={setSelectedId} />
+            <PlaceMap
+              region={region}
+              places={filtered}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+            />
           </div>
           <div className="col-lg-4 order-1 order-lg-2">
             <PlaceList

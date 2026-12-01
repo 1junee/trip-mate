@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { categories, categoryOf } from '../categories.js'
 
 // cpyrhtDivCd는 'Type1' · 'Type3'처럼 온다. 사진 출처를 공공누리 유형과 함께 보인다.
@@ -16,6 +17,14 @@ export default function PlaceList({
   selectedId,
   onSelect,
 }) {
+  // 선택이 바뀌면(지도 마커를 눌렀을 때 등) 그 항목이 리스트 안에서 보이는 위치로 스크롤한다
+  useEffect(() => {
+    if (selectedId == null) return
+    document
+      .getElementById(`place-${selectedId}`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [selectedId])
+
   return (
     <div className="d-flex flex-column h-100">
       <div className="d-flex gap-2 mb-2">

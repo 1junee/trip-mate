@@ -16,6 +16,25 @@
   border-radius: 6px;
 }
 
+/* 확대했을 때 보이는 이모지 마커: 카테고리 색 원 위에 이모지 */
+.emoji-pin-wrap {
+  background: none;
+  border: none;
+}
+.emoji-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid #3b2a1a;
+  box-shadow: 1px 1px 0 rgba(59, 42, 26, 0.6);
+  font-size: 15px;
+  line-height: 1;
+}
+
 /* 범례 */
 .map-legend {
   background: #e8d9b5;
@@ -37,6 +56,23 @@
   height: 12px;
   border-radius: 50%;
   border: 2px solid #3b2a1a;
+}
+
+/* 마우스를 올리면 뜨는 정보 */
+.leaflet-tooltip.place-tooltip {
+  background: #e8d9b5;
+  border: 2px solid #3b2a1a;
+  border-radius: 4px;
+  color: #3b2a1a;
+  box-shadow: 2px 2px 0 rgba(59, 42, 26, 0.5);
+  /* 너비를 내용에 맞추고(max-content) 240px를 넘으면 줄바꿈한다.
+     너비를 정하지 않으면 지도 가장자리 근처에서 한 글자 폭으로 좁아진다. */
+  white-space: normal;
+  width: max-content;
+  max-width: 240px;
+}
+.leaflet-tooltip-top.place-tooltip::before {
+  border-top-color: #3b2a1a;
 }
 
 /* 마커 팝업 */
