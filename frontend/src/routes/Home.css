@@ -3,7 +3,7 @@
   --ink: #3b2a1a;
   --parchment: #e8d9b5;
   --parchment-dark: #d4bf8e;
-  height: 100vh;
+  height: calc(100vh - 56px); /* 네비바(NavBar.jsx) 높이만큼 뺀다 */
   display: flex;
   flex-direction: column;
   background: var(--parchment-dark);
