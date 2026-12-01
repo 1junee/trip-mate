@@ -5,6 +5,7 @@ import { categoryOf } from '../categories.js'
 import { photoCredit } from '../credit.js'
 import { findRegion } from '../regions.js'
 import PlaceMap from './PlaceMap.jsx'
+import PlaceChat from './PlaceChat.jsx'
 
 // 장소 상세: 사진 · 주소 · 소개 · 위치(지도에 이 장소만).
 export default function PlaceDetail() {
@@ -88,6 +89,8 @@ export default function PlaceDetail() {
             {place.overview || '소개가 없습니다.'}
           </p>
 
+          <PlaceChat contentid={ place.contentid }/>
+
           {hasCoords && (
             <>
               <h2 className="h5">위치</h2>
@@ -99,6 +102,7 @@ export default function PlaceDetail() {
               />
             </>
           )}
+
         </article>
       )}
     </div>
