@@ -1,13 +1,10 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router'
 import { categories, categoryOf } from '../categories.js'
-
-// cpyrhtDivCd는 'Type1' · 'Type3'처럼 온다. 사진 출처를 공공누리 유형과 함께 보인다.
-function photoCredit(cpyrhtDivCd) {
-  const n = /^Type(\d)$/.exec(cpyrhtDivCd)?.[1]
-  return n ? `출처: 한국관광공사 (공공누리 제${n}유형)` : '출처: 한국관광공사'
-}
+import { photoCredit } from '../credit.js'
 
 export default function PlaceList({
+  slug,
   places,
   total,
   type,
@@ -97,6 +94,14 @@ export default function PlaceList({
                     {p.title}
                   </div>
                   <div className="small opacity-75">{p.addr1}</div>
+                  <Link
+                    to={`/${slug}/places/${p.contentid}`}
+                    className="small"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    자세히 보기
+                  </Link>
                 </div>
                 {p.firstimage && (
                   <figure className="m-0 flex-shrink-0 text-end" style={{ width: 72 }}>

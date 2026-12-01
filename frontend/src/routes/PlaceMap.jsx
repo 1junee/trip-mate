@@ -15,7 +15,7 @@ const FOCUS_ZOOM = 15
 const latlngOf = (p) => [Number(p.mapy), Number(p.mapx)]
 
 // 마커를 눌렀을 때 보이는 팝업. 서버에서 온 글을 HTML로 넣지 않고 textContent로만 넣는다.
-function popupContent(place) {
+function popupContent(place, onDetail) {
   const c = categoryOf(place.contenttypeid)
   const box = document.createElement('div')
   const title = document.createElement('div')
@@ -28,6 +28,14 @@ function popupContent(place) {
   addr.className = 'place-popup-sub'
   addr.textContent = place.addr1
   box.append(title, category, addr)
+  if (onDetail) {
+    const more = document.createElement('button')
+    more.type = 'button'
+    more.className = 'btn btn-link btn-sm p-0 mt-1'
+    more.textContent = '자세히 보기'
+    more.addEventListener('click', () => onDetail(place.contentid))
+    box.append(more)
+  }
   return box
 }
 
@@ -45,7 +53,7 @@ function emojiIcon(contenttypeid) {
 
 // 지역 화면의 지도. 지역 범위 안에서만 움직인다.
 // 멀리서는 카테고리 색 점, 가까이서는 이모지로 보이고, 리스트와 선택을 주고받는다.
-export default function PlaceMap({ region, places, selectedId, onSelect }) {
+export default function PlaceMap({ region, places, selectedId, onSelect, onDetail }) {
   const mapEl = useRef(null)
   const mapRef = useRef(null)
   const layersRef = useRef(null) // { dots, emoji, highlight, popup }
@@ -54,10 +62,12 @@ export default function PlaceMap({ region, places, selectedId, onSelect }) {
   const handledIdRef = useRef(null)
   // onSelect가 바뀌어도 지도를 다시 만들지 않으려고 ref로 들고 있는다
   const onSelectRef = useRef(onSelect)
+  const onDetailRef = useRef(onDetail)
   // 선택된 장소는 팝업이 열려 있으니, 마우스를 올려도 툴팁을 또 띄우지 않으려고 ref로 들고 있는다
   const selectedIdRef = useRef(selectedId)
   useEffect(() => {
     onSelectRef.current = onSelect
+    onDetailRef.current = onDetail
     selectedIdRef.current = selectedId
   })
 
@@ -207,7 +217,12 @@ export default function PlaceMap({ region, places, selectedId, onSelect }) {
     }).addTo(layers.highlight)
     layers.popup
       .setLatLng(item.latlng)
-      .setContent(popupContent(item.place))
+      .setContent(
+        popupContent(
+          item.place,
+          onDetailRef.current && ((id) => onDetailRef.current(id)),
+        ),
+      )
       .openOn(map)
 
     // 이미 처리한 선택(마커를 눌러 고른 것, 또는 필터로 목록만 바뀐 것)은 다시 이동하지 않는다

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { api } from '../api.js'
 import { findRegion } from '../regions.js'
 import PlaceList from './PlaceList.jsx'
@@ -8,6 +8,7 @@ import PlaceMap from './PlaceMap.jsx'
 // 지역 화면: 왼쪽에 지도, 오른쪽에 장소 리스트.
 export default function Region() {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const region = findRegion(slug)
 
   const [places, setPlaces] = useState([])
@@ -74,10 +75,12 @@ export default function Region() {
               places={filtered}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onDetail={(id) => navigate(`/${slug}/places/${id}`)}
             />
           </div>
           <div className="col-lg-4 order-1 order-lg-2">
             <PlaceList
+              slug={slug}
               places={filtered}
               total={places.length}
               type={type}

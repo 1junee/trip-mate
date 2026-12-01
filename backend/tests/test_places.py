@@ -80,3 +80,32 @@ def test_can_filter_by_contenttypeid():
 
 def test_unknown_contenttypeid_returns_empty_list():
     assert get_places(contenttypeid='99') == []
+
+
+# GET /api/places/{contentid} — spec/placedetail.md 1절 기준 (읽기 전용이라 데이터를 만들지 않는다)
+DETAIL_FIELDS = FIELDS | {'modifiedtime', 'overview'}
+
+
+def test_place_detail_returns_200_with_10_fields_including_overview():
+    contentid = get_places()[0]['contentid']
+    res = client.get(f'/api/places/{contentid}')
+    assert res.status_code == 200
+    body = res.json()
+    assert set(body) == DETAIL_FIELDS
+    assert body['contentid'] == contentid
+
+
+def test_place_detail_unknown_id_returns_404_with_korean_detail():
+    res = client.get('/api/places/0')
+    assert res.status_code == 404
+    assert res.json()['detail'] == '장소를 찾을 수 없습니다.'
+
+
+def test_place_detail_works_for_place_without_coordinates():
+    with SessionLocal() as db:
+        contentid = db.scalars(
+            select(Place.contentid).where((Place.mapx == '0') | (Place.mapy == '0'))
+        ).first()
+    res = client.get(f'/api/places/{contentid}')
+    assert res.status_code == 200
+    assert res.json()['mapx'] == '0' or res.json()['mapy'] == '0'
