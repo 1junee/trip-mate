@@ -29,3 +29,12 @@ class PlaceListOut(BaseModel):
     mapy: str
     firstimage: str
     cpyrhtDivCd: str
+
+
+class AstIn(BaseModel):
+    contentid: str
+    question: str
+
+
+class AstIn(BaseModel):
+    answer: str

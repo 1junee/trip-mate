@@ -5,6 +5,10 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from database import SessionLocal
+import anthropic
+from fastapi import Depends
+
+from config import settings
 
 
 def get_db() -> Iterator[Session]:
@@ -16,3 +20,12 @@ def get_db() -> Iterator[Session]:
 
 
 SessionDep = Annotated[Session, Depends(get_db)]
+
+
+client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+
+def get_client():
+    return client
+
+
+ClientDep = Annotated[anthropic.Anthropic, Depends(get_client)]
