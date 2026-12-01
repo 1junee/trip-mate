@@ -31,10 +31,10 @@ class PlaceListOut(BaseModel):
     cpyrhtDivCd: str
 
 
-class AstIn(BaseModel):
+class AskIn(BaseModel):
     contentid: str
     question: str
 
 
-class AstIn(BaseModel):
+class AskOut(BaseModel):
     answer: str
