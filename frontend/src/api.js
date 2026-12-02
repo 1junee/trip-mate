@@ -17,3 +17,47 @@ export async function api(path, options = {}) {
   }
   return res.status === 204 ? null : res.json()
 }
+
+export async function chatStream(messages, onText) {
+    // 1. 요청 보내기
+    const res = await fetch(BASE_URL + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({messages: messages})
+    })
+    // const text = await res.text()
+    // return text
+
+    // 2. 조각 읽기
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+
+
+    while (true) {
+        const { done, value } = await reader.read()
+        
+        if (done) {
+            break
+        }
+        // 3. 버퍼 만들기
+        buffer = buffer + decoder.decode(value, { stream: true })
+        // 첨성대는 ???? ????\n\n ??????/??
+        const parts = buffer.split('\n\n')
+        buffer = parts.pop()
+
+        // 4. 글만 꺼내서 넘기기
+        for (const part of parts) {
+            if (part.startsWith("data: ")) {
+                const data = JSON.parse(part.slice(6))
+                if (data.text) {
+                    // console.log(data.text)
+                    onText(data.text)
+                }
+            }
+        }
+
+        // const chunk = decoder.decode(value, { stream: true })
+        // console.log(chunk)
+    }
+}

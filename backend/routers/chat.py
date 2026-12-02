@@ -13,7 +13,7 @@ def sse(data, event=None):
 
     # 마지막 단어가 들어온다면
     if event:
-        return f'ecent: {event}\ndata: {text}\n\n'
+        return f'event: {event}\ndata: {text}\n\n'
 
     # 계속 단어 발행
     return f'data: {text}\n\n'
