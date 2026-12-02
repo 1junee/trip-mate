@@ -3,6 +3,7 @@ from schemas import PlanIn, PlanOut
 from sqlalchemy import select, or_
 from deps import SessionDep, ClientDep
 from models import Place
+import json
 
 
 router = APIRouter(prefix='/api/plan')
@@ -42,20 +43,56 @@ def search_places(db, keyword):
     return results
 
 
+# tool_use 블록들을 반복해서 tool_result 목록으로 출력
+def run_tools(db, response):
+    results = []
+
+    for block in response.content:
+        if block.type == 'tool_use':
+            keyword = block.input['keyword']
+            output = search_places(db, keyword)
+            print('검색 결과: ', keyword, len(output))
+
+            result = {
+                'type': 'tool_result',
+                'tool_use_id': block.id,
+                'content': json.dumps(output, ensure_ascii=False)
+            }
+            results.append(result)
+
+    return results
+
+
 @router.post('', response_model=PlanOut)
 def plan(body: PlanIn, db: SessionDep, client: ClientDep):
+    # stops = []
 
+    # # 우리의 DB에서 찾은 장소들
+    # for place in search_places(db, body.request):
+    #     stops.append({
+    #         'time': '',
+    #         'contentid': place['contentid'],
+    #         'title': place['title'],
+    #         'reason': '검색 결과',
+    #     })
+
+    # return {'title': 'test', 'days': [{'day': 1, 'stops': stops}]}
+    
     messages = [{'role': 'user', 'content': body.request}]
+    for turn in range(10):
+        response = client.messages.parse(
+            model='claude-haiku-5-5',
+            max_tokens=4000,
+            system=SYSTEM,
+            tools=TOOLS,
+            messages=messages,
+            output_format=PlanOut
+        )
 
-    stops = []
+        if response.stop_reason != 'tool_use':
+            break
 
-    # 우리의 DB에서 찾은 장소들
-    for place in search_places(db, body.request):
-        stops.append({
-            'time': '',
-            'contentid': place['contentid'],
-            'title': place['title'],
-            'reason': '검색 결과',
-        })
+        messages.append({'role': 'assistant', 'content': response.content})
+        messages.append({'role': 'user', 'content': run_tools(db, response)})
 
-    return {'title': 'test', 'days': [{'day': 1, 'stops': stops}]}
+    return response.parsed_output
