@@ -23,6 +23,11 @@ export default function NavBar() {
             <i className="bi bi-chat-dots me-1"></i>채팅
           </NavLink>
         </li>
+        <li className="nav-item">
+          <NavLink to="/gyeongju/plan" className={linkClass}>
+            <i className="bi bi-chat-dots me-1"></i>AI 플랜
+          </NavLink>
+        </li>
       </ul>
     </nav>
   )
