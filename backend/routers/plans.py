@@ -74,6 +74,7 @@ def to_detail(db, plan):
     return {
         'id': plan.id,
         'title': plan.title,
+        'start_date': plan.start_date,
         'created_at': plan.created_at,
         'days': days,
     }
@@ -83,7 +84,7 @@ def to_detail(db, plan):
 def plan_create(body: PlanSaveIn, db: SessionDep):
     check_body(db, body)
 
-    plan = Plan(title=body.title.strip())
+    plan = Plan(title=body.title.strip(), start_date=body.start_date)
     db.add(plan)
     db.flush()  # plan.id를 얻는다
     add_stops(db, plan.id, body)
@@ -102,7 +103,8 @@ def plan_list(db: SessionDep):
         .order_by(Plan.created_at.desc(), Plan.id.desc())
     ).all()
     return [
-        {'id': p.id, 'title': p.title, 'created_at': p.created_at, 'stop_count': n}
+        {'id': p.id, 'title': p.title, 'start_date': p.start_date,
+         'created_at': p.created_at, 'stop_count': n}
         for p, n in rows
     ]
 
@@ -119,6 +121,7 @@ def plan_update(plan_id: int, body: PlanSaveIn, db: SessionDep):
 
     # 한 트랜잭션: 실패하면 commit 전이라 원래 일정이 그대로 남는다
     plan.title = body.title.strip()
+    plan.start_date = body.start_date
     db.query(PlanStop).filter(PlanStop.plan_id == plan.id).delete()
     add_stops(db, plan.id, body)
     db.commit()

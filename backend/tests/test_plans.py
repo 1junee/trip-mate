@@ -76,7 +76,7 @@ def test_list_has_new_plan_and_stop_count():
     items = client.get('/api/plans').json()
     mine = next(i for i in items if i['id'] == plan_id)
     assert mine['stop_count'] == 3
-    assert set(mine) == {'id', 'title', 'created_at', 'stop_count'}
+    assert set(mine) == {'id', 'title', 'start_date', 'created_at', 'stop_count'}
 
 
 def test_detail_keeps_order():
@@ -155,3 +155,27 @@ def test_delete_removes_stops():
             select(func.count()).select_from(PlanStop).where(PlanStop.plan_id == plan_id)
         )
     assert left == 0
+
+
+def test_start_date_saved_updated_and_optional():
+    a, b = two_places()
+    payload = body(a, b)
+    assert make(payload).json()['start_date'] is None  # 안 보내면 비어 있다
+
+    payload['start_date'] = '2026-12-24'
+    data = make(payload).json()
+    assert data['start_date'] == '2026-12-24'
+    plan_id = data['id']
+
+    payload['start_date'] = '2027-01-02'
+    client.put(f'/api/plans/{plan_id}', json=payload)
+    assert client.get(f'/api/plans/{plan_id}').json()['start_date'] == '2027-01-02'
+    mine = next(i for i in client.get('/api/plans').json() if i['id'] == plan_id)
+    assert mine['start_date'] == '2027-01-02'
+
+
+def test_bad_start_date_422():
+    a, b = two_places()
+    payload = body(a, b)
+    payload['start_date'] = '내일'
+    assert make(payload).status_code == 422

@@ -72,7 +72,7 @@ export default function PlanList() {
             >
               <div className="fw-semibold">{p.title}</div>
               <div className="small text-muted">
-                장소 {p.stop_count}곳 · {new Date(p.created_at).toLocaleDateString('ko-KR')}
+                {p.start_date ? `${p.start_date} 출발 · ` : ''}장소 {p.stop_count}곳
               </div>
             </Link>
             <button

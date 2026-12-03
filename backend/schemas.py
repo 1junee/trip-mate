@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict
 from typing import Literal
 
@@ -86,6 +86,7 @@ class PlanDayIn(BaseModel):
 
 class PlanSaveIn(BaseModel):
     title: str
+    start_date: date | None = None
     days: list[PlanDayIn]
 
 
@@ -109,6 +110,7 @@ class PlanDayOut(BaseModel):
 class PlanDetailOut(BaseModel):
     id: int
     title: str
+    start_date: date | None
     created_at: datetime
     days: list[PlanDayOut]
 
@@ -116,5 +118,6 @@ class PlanDetailOut(BaseModel):
 class PlanListOut(BaseModel):
     id: int
     title: str
+    start_date: date | None
     created_at: datetime
     stop_count: int

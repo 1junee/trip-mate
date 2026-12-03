@@ -24,6 +24,7 @@ export default function PlanEdit() {
   const nextKey = () => ++keyRef.current
 
   const [title, setTitle] = useState('')
+  const [startDate, setStartDate] = useState('') // '' = 정하지 않음
   const [days, setDays] = useState([{ day: 1, stops: [] }])
   const [places, setPlaces] = useState([])
   const [loading, setLoading] = useState(true)
@@ -46,6 +47,7 @@ export default function PlanEdit() {
         setPlaces(placeData)
         if (plan) {
           setTitle(plan.title)
+          setStartDate(plan.start_date ?? '')
           setDays(toState(plan, nextKey))
         }
       })
@@ -133,6 +135,7 @@ export default function PlanEdit() {
     }
     const body = JSON.stringify({
       title,
+      start_date: startDate || null,
       days: days.map((d) => ({
         day: d.day,
         stops: d.stops.map((s) => ({ time: s.time, contentid: s.contentid, memo: s.memo })),
@@ -175,6 +178,13 @@ export default function PlanEdit() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           aria-label="일정 제목"
+        />
+        <input
+          type="date"
+          className="form-control w-auto"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          aria-label="시작 날짜"
         />
         <button type="button" className="btn btn-primary" onClick={save} disabled={saving || loading}>
           {saving ? '저장 중...' : '저장'}
