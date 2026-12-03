@@ -28,6 +28,11 @@ export default function NavBar() {
             <i className="bi bi-chat-dots me-1"></i>AI 플랜
           </NavLink>
         </li>
+        <li className="nav-item">
+          <NavLink to="/gyeongju/plans" className={linkClass}>
+            <i className="bi bi-calendar-check me-1"></i>내 일정
+          </NavLink>
+        </li>
       </ul>
     </nav>
   )

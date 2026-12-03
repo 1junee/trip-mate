@@ -1,24 +1,35 @@
 import { useState } from "react"
-import { api } from "../api"
+import { api, planStream } from "../api"
 
 function Plan() {
     
     const [request, setRequest] = useState('')
     const [plan, setPlan] = useState(null)
     const [loading, setLoading] = useState(false)
+    const [keywords, setKeywords] = useState([])
 
     async function send(e) {
         e.preventDefault()
 
         setLoading(true)
         setPlan(null)
+        setKeywords(null)
 
         // console.log(request)        
-        const data = await api('/api/plan', {
-            method: 'POST',
-            headers: { "Content-Type": 'application/json' },
-            body: JSON.stringify({ request: request })
-        })
+        // const data = await api('/api/plan', {
+        //     method: 'POST',
+        //     headers: { "Content-Type": 'application/json' },
+        //     body: JSON.stringify({ request: request })
+        // })
+
+        const data = await planStream(
+            request,
+            (keyword) => { 
+                // [박물관, 공원], 식당
+                return setKeywords((prev) => { return [...prev, keyword] })
+            }
+        )
+
         setPlan(data)
         // console.log(plan)
         setLoading(false)
@@ -36,6 +47,19 @@ function Plan() {
                 {/* <button>제출</button> */}
                 <button disabled={ loading }> { loading ? '계획 짜는 중...': '제출' }</button>
             </form>
+
+            {/* 키워드 출력 */}
+
+            {
+                loading && (
+                    <div>
+                        { keywords.map((keyword, index) => {  
+                            return <p key={ index }>{ keyword } 찾는 중.. </p>
+                        } )}
+                    </div>
+                )
+            }
+
 
             {/* 화면에 plan 추가 */}
             { plan && (

@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 from typing import Literal
 
@@ -69,3 +70,51 @@ class PlanDay(BaseModel):
 class PlanOut(BaseModel):
     title: str
     days: list[PlanDay]
+
+# ---- 직접 일정 (spec/plan_manual.md) ----
+
+class PlanStopIn(BaseModel):
+    time: str = ''
+    contentid: str
+    memo: str = ''
+
+
+class PlanDayIn(BaseModel):
+    day: int
+    stops: list[PlanStopIn]
+
+
+class PlanSaveIn(BaseModel):
+    title: str
+    days: list[PlanDayIn]
+
+
+class PlanStopOut(BaseModel):
+    id: int
+    time: str
+    contentid: str
+    title: str
+    addr1: str
+    contenttypeid: str
+    firstimage: str
+    cpyrhtDivCd: str
+    memo: str
+
+
+class PlanDayOut(BaseModel):
+    day: int
+    stops: list[PlanStopOut]
+
+
+class PlanDetailOut(BaseModel):
+    id: int
+    title: str
+    created_at: datetime
+    days: list[PlanDayOut]
+
+
+class PlanListOut(BaseModel):
+    id: int
+    title: str
+    created_at: datetime
+    stop_count: int

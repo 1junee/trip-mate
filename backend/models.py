@@ -1,4 +1,6 @@
-from sqlalchemy import String, Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -21,3 +23,29 @@ class Place(Base):
     mapy: Mapped[str] = mapped_column(String(30))
     modifiedtime: Mapped[str] = mapped_column(String(20))
     overview: Mapped[str] = mapped_column(Text)
+
+
+class Plan(Base):
+    """직접 짠 여행 일정."""
+
+    __tablename__ = "plans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class PlanStop(Base):
+    """일정 안의 장소 하나. day는 1부터, position은 같은 day 안의 순서(0부터)."""
+
+    __tablename__ = "plan_stops"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id", ondelete="CASCADE"))
+    day: Mapped[int]
+    position: Mapped[int]
+    time: Mapped[str] = mapped_column(String(10), default="")
+    contentid: Mapped[str] = mapped_column(ForeignKey("places.contentid"))
+    memo: Mapped[str] = mapped_column(Text, default="")

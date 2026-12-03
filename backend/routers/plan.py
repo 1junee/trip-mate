@@ -4,6 +4,8 @@ from sqlalchemy import select, or_
 from deps import SessionDep, ClientDep
 from models import Place
 import json
+from routers.chat import sse
+from fastapi.responses import StreamingResponse
 
 
 router = APIRouter(prefix='/api/plan')
@@ -37,10 +39,18 @@ def search_places(db, keyword):
             'contentid': place.contentid,
             'title': place.title,
             'addr1': place.addr1,
+            'overview': place.overview,
         }
         results.append(result)
     
     return results
+
+
+# haiku 5.5 단가 (입력 0.10, 출력 0.50) / 100만 토큰)
+def won(usage):
+    dollars = usage.input_tokens*0.10 + usage.output_tokens*0.50
+
+    return dollars / 1000000
 
 
 # tool_use 블록들을 반복해서 tool_result 목록으로 출력
@@ -63,7 +73,8 @@ def run_tools(db, response):
     return results
 
 
-@router.post('', response_model=PlanOut)
+# @router.post('', response_model=PlanOut)
+@router.post('')
 def plan(body: PlanIn, db: SessionDep, client: ClientDep):
     # stops = []
 
@@ -78,21 +89,38 @@ def plan(body: PlanIn, db: SessionDep, client: ClientDep):
 
     # return {'title': 'test', 'days': [{'day': 1, 'stops': stops}]}
     
-    messages = [{'role': 'user', 'content': body.request}]
-    for turn in range(10):
-        response = client.messages.parse(
-            model='claude-haiku-5-5',
-            max_tokens=4000,
-            system=SYSTEM,
-            tools=TOOLS,
-            messages=messages,
-            output_format=PlanOut
-        )
+    def events():
+        messages = [{'role': 'user', 'content': body.request}]
+        total_won = 0
 
-        if response.stop_reason != 'tool_use':
-            break
+        for turn in range(10):
+            response = client.messages.parse(
+                model='claude-haiku-5-5',
+                max_tokens=4000,
+                system=SYSTEM,
+                tools=TOOLS,
+                messages=messages,
+                output_format=PlanOut
+            )
+            usage = response.usage
+            total_won += won(usage)
+            print('plan', turn, '입력', usage.input_tokens, '출력', usage.output_tokens)
 
-        messages.append({'role': 'assistant', 'content': response.content})
-        messages.append({'role': 'user', 'content': run_tools(db, response)})
+            if response.stop_reason != 'tool_use':
+                break
 
-    return response.parsed_output
+            # 1. 찾는 키워드를 화면에 하나씩 먼저 보내기
+            for block in response.content:
+                if block.type == 'tool_use':
+                    yield sse({'keyword': block.input['keyword']})
+
+            messages.append({'role': 'assistant', 'content': response.content})
+            messages.append({'role': 'user', 'content': run_tools(db, response)})
+
+        # 2. 검색 이후 전체 일정 한번에 보내기
+        yield sse({'plan': response.parsed_output.model_dump()})
+    
+    return StreamingResponse(events(), media_type='text/event-stream')
+
+    # print('plan 합계 비용: ', total_won)
+    # return response.parsed_output

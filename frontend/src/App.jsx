@@ -5,6 +5,8 @@ import NavBar from './routes/NavBar.jsx'
 import Region from './routes/Region.jsx'
 import Chat from './routes/Chat.jsx'
 import Plan from './routes/Plan.jsx'
+import PlanList from './routes/PlanList.jsx'
+import PlanEdit from './routes/PlanEdit.jsx'
 
 export default function App() {
   return (
@@ -16,6 +18,9 @@ export default function App() {
       <Route path="/:slug/places/:contentid" element={<PlaceDetail />} />
       <Route path="/:slug/chat" element={<Chat />} />
       <Route path="/:slug/plan" element={<Plan />} />
+      <Route path="/:slug/plans" element={<PlanList />} />
+      <Route path="/:slug/plans/new" element={<PlanEdit />} />
+      <Route path="/:slug/plans/:id" element={<PlanEdit />} />
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
