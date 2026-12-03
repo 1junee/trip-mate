@@ -11,13 +11,13 @@ from fastapi.responses import StreamingResponse
 router = APIRouter(prefix='/api/plan')
 
 
-SYSTEM = '경주 여행 일정을 짠다. 장소 이름은 search_place로 찾은 곳만 사용한다. 찾은 contentid를 그대로 사용한다'
-TOOLS = TOOLS = [{
+SYSTEM = '경주 여행 일정을 짠다. 장소 이름은 search_places로 찾은 곳만 사용한다. 찾은 contentid를 그대로 사용한다'
+TOOLS = [{
     'name': 'search_places',
     'description': '경주 장소 데이터에서 키워드가 이름이나 소개글에 들어간 곳을 최대 5개 찾는다. 장소마다 contentid, 이름, 주소를 돌려준다.',
     'input_schema': {
         'type': 'object',
-        'property': {
+        'properties': {
             'keyword': {'type': 'string', 'description': '찾을 단어 하나. 예: 박물관'}
         },
         'required': ['keyword'],
