@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { api, planStream } from "../api"
+import SaveToMyPlans from "./SaveToMyPlans.jsx"
 
 function Plan() {
     
@@ -13,7 +14,7 @@ function Plan() {
 
         setLoading(true)
         setPlan(null)
-        setKeywords(null)
+        setKeywords([])
 
         // console.log(request)        
         // const data = await api('/api/plan', {
@@ -78,6 +79,7 @@ function Plan() {
                 </div>
             )}
 
+            { plan && <SaveToMyPlans plan={ plan } /> }
 
         </div>
     )

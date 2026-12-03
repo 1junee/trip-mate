@@ -25,7 +25,7 @@ export default function NavBar() {
         </li>
         <li className="nav-item">
           <NavLink to="/gyeongju/plan" className={linkClass}>
-            <i className="bi bi-chat-dots me-1"></i>AI 플랜
+            <i className="bi bi-stars me-1"></i>AI 플랜
           </NavLink>
         </li>
         <li className="nav-item">
