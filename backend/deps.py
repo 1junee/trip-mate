@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from database import SessionLocal
 import anthropic
-from fastapi import Depends
+import voyageai
 
 from config import settings
 
@@ -29,3 +29,11 @@ def get_client():
 
 
 ClientDep = Annotated[anthropic.Anthropic, Depends(get_client)]
+
+
+vo = voyageai.Client(api_key=settings.VOYAGE_API_KEY)
+
+def get_voyage():
+    return vo
+
+VoyageDep = Annotated[voyageai.Client, Depends(get_voyage)]

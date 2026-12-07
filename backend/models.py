@@ -3,6 +3,7 @@ from datetime import date, datetime
 from sqlalchemy import Date, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from pgvector.sqlalchemy import VECTOR
 
 class Base(DeclarativeBase):
     pass
@@ -23,6 +24,7 @@ class Place(Base):
     mapy: Mapped[str] = mapped_column(String(30))
     modifiedtime: Mapped[str] = mapped_column(String(20))
     overview: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(VECTOR(1024))
 
 
 class Plan(Base):
