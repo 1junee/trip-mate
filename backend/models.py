@@ -52,3 +52,14 @@ class PlanStop(Base):
     time: Mapped[str] = mapped_column(String(10), default="")
     contentid: Mapped[str] = mapped_column(ForeignKey("places.contentid"))
     memo: Mapped[str] = mapped_column(Text, default="")
+
+
+class Document(Base):
+    """검색할 때 근거로 쓸 글"""
+
+    __tablename__ = 'documents'
+
+    id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    title: Mapped[str] = mapped_column(String(100))
+    text: Mapped[str] = mapped_column(Text)
