@@ -7,6 +7,7 @@ import Chat from './routes/Chat.jsx'
 import Plan from './routes/Plan.jsx'
 import PlanList from './routes/PlanList.jsx'
 import PlanEdit from './routes/PlanEdit.jsx'
+import Search from './routes/Search.jsx'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/:slug/plans" element={<PlanList />} />
       <Route path="/:slug/plans/new" element={<PlanEdit />} />
       <Route path="/:slug/plans/:id" element={<PlanEdit />} />
+      <Route path="/:slug/search" element={<Search />} />
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
